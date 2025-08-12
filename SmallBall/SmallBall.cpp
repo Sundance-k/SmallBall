@@ -10,8 +10,7 @@ bool smallBall_enabled = false;
 void SmallBall::onLoad()
 {
 	_globalCvarManager = cvarManager;
-	LOG("This is small ball!!");
-	//LOG("Plugin loaded!");
+	LOG("Plugin loaded!");
 	// !! Enable debug logging by setting DEBUG_LOG = true in logging.h !!
 	//DEBUGLOG("SmallBall debug mode enabled");
 
@@ -28,6 +27,12 @@ void SmallBall::onLoad()
 		});
 
 	cvarManager->registerCvar("smallBall_size", "1", "Adjust Ball Size", true, true, 0.1, true, 2, true);
+	cvarManager->registerCvar("smallBall_type", "1", "Change Ball Type", true, true, 1, true, 14, true);
+
+
+	//on freeplay load, goal reset and user ball reset
+	//gameWrapper->HookEvent("Function TAGame.GameEvent_TA.ResetPickups", bind(&SmallBall::onFreeplayLoad, this, std::placeholders::_1));
+	gameWrapper->HookEvent("Function TAGame.GameEvent_TA.ResetPickups", std::bind(&SmallBall::ballSize, this));
 
 	//cvarManager->registerNotifier("my_aweseome_notifier", [&](std::vector<std::string> args) {
 	//	LOG("Hello notifier!");
@@ -61,14 +66,11 @@ void SmallBall::onLoad()
 	//gameWrapper->HookEvent("Function TAGame.Ball_TA.Explode", std::bind(&SmallBall::YourPluginMethod, this);
 };
 
-void SmallBall::onUnload()
-{
-	LOG("Goodbye.................");
-};
-
 void SmallBall::ballSize()
 {
-	if (!gameWrapper->IsInFreeplay()) { return; }
+	LOG("Here we go (ballSize() call)");
+
+	if (!gameWrapper->IsInFreeplay())  { return; }
 	
 	ServerWrapper server = gameWrapper->GetCurrentGameState();
 	if (!server) { return; }
@@ -84,7 +86,11 @@ void SmallBall::ballSize()
 	CVarWrapper smallBall_size = cvarManager->getCvar("smallBall_size");
 	if (!smallBall_size) { return; };
 	float size = smallBall_size.getFloatValue();
-
 	ball.SetBallScale(size);
 
+};
+
+void SmallBall::onUnload()
+{
+	LOG("Goodbye.................");
 };

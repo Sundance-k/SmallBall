@@ -10,17 +10,15 @@ constexpr auto plugin_version = stringify(VERSION_MAJOR) "." stringify(VERSION_M
 
 
 class SmallBall: public BakkesMod::Plugin::BakkesModPlugin,public SettingsWindowBase
-	//,public PluginWindowBase // Uncomment if you want to render your own plugin window
+
 {
 
-	//std::shared_ptr<bool> enabled;
-
-	//Boilerplate
-	void onLoad() override;
-	void onUnload() override;
+public:
+	virtual void onLoad() override;
+	virtual void onUnload() override;
+	void RenderSettings() override;
 	void ballSize();
 
-public:
-	void RenderSettings() override;
-	//void RenderWindow() override; // Uncomment if you want to render your own plugin window
+private:
+
 };
